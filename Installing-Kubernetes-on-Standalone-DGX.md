@@ -1,9 +1,9 @@
 Welcome to the Projects wiki!
-Step 1 -  Install Cuda
+**Step 1** -  Install Cuda
 
 
 
-Step 2 - At path /etc/fstab comment the line “swapoff” or we can just use the command 
+**Step 2 **- At path /etc/fstab comment the line “swapoff” or we can just use the command 
 
 `sudo swapoff -a`
 
@@ -14,7 +14,7 @@ Step 2 - At path /etc/fstab comment the line “swapoff” or we can just use th
 
 
 
-Step 3 - Choose hostname at path 
+**Step 3 **- Choose hostname at path 
 
 `vim /etc/hostname`
 
@@ -22,7 +22,7 @@ Step 3 - Choose hostname at path
 
 
 
-Step 4 - Install containerd (it is the alternative of docker . it also has daemon of docker) by running following command one by one.
+**Step 4 **- Install containerd (it is the alternative of docker . it also has daemon of docker) by running following command one by one.
 
 `wget https://github.com/containerd/nerdctl/releases/download/v1.7.5/nerdctl-full-1.7.5-linux-amd64.tar.gz`
 
@@ -45,98 +45,98 @@ Step 4 - Install containerd (it is the alternative of docker . it also has daemo
 
 
 
-Step 5 - Installing Kubernetes . All commands to be run one by one.
+**Step 5** - Installing Kubernetes . All commands to be run one by one.
 
 
 
-sudo apt-get update
+`sudo apt-get update`
 
-sudo apt-get install -y apt-transport-https ca-certificates curl gpg
+`sudo apt-get install -y apt-transport-https ca-certificates curl gpg`
 
-sudo mkdir -p -m 755 /etc/apt/keyrings
+`sudo mkdir -p -m 755 /etc/apt/keyrings`
 
-#keycreation
-curl -fsSL https://pkgs.k8s.io/core:/stable:/v1.29/deb/Release.key | sudo gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg
+`#keycreation`
+`curl -fsSL https://pkgs.k8s.io/core:/stable:/v1.29/deb/Release.key | sudo gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg`
 
-#upfate key in list
-echo 'deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v1.29/deb/ /' | sudo tee /etc/apt/sources.list.d/kubernetes.list
+`#upfate key in list`
+`echo 'deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v1.29/deb/ /' | sudo tee /etc/apt/sources.list.d/kubernetes.list`
 
-sudo apt-get update
-#update kubedm , kubelet , kubectl
-sudo apt-get install -y kubelet kubeadm kubectl
+`sudo apt-get update`
+`#update kubedm , kubelet , kubectl`
+`sudo apt-get install -y kubelet kubeadm kubectl`
 
-sudo systemctl enable --now kubelet
-
-
-
-Step 6 - Initializing the Kubernetes cluster on the master node
+`sudo systemctl enable --now kubelet`
 
 
 
-sudo kubeadm config images pull
-
-sudo kubeadm init --pod-network-cidr=10.10.0.0/16
-
-mkdir -p $HOME/.kube
-
-sudo cp -i /etc/kubernetes/admin.conf $HOME/.kube/config
-
-sudo chown $(id -u):$(id -g) $HOME/.kube/config
+**Step 6** - Initializing the Kubernetes cluster on the master node
 
 
 
-Step 7 - Installing Calico through manifest file
+`sudo kubeadm config images pull`
+
+`sudo kubeadm init --pod-network-cidr=10.10.0.0/16`
+
+`mkdir -p $HOME/.kube`
+
+`sudo cp -i /etc/kubernetes/admin.conf $HOME/.kube/config`
+
+`sudo chown $(id -u):$(id -g) $HOME/.kube/config`
 
 
 
-kubectl apply -f https://raw.githubusercontent.com/projectcalico/calico/v3.25.0/manifests/calico.yaml
-
-curl https://raw.githubusercontent.com/projectcalico/calico/v3.27.2/manifests/calico.yaml -O kubectl apply -f calico.yaml
-
-
-Step 8 - Untainting master and worker node (in end - means untaint and no - means taint)
-
-kubectl taint nodes anton node-role.kubernetes.io/master:NoSchedule-
-
-kubectl taint nodes dgx1 node-role.kubernetes.io/control-plane:NoSchedule-
+**Step 7 **- Installing Calico through manifest file
 
 
 
+`kubectl apply -f https://raw.githubusercontent.com/projectcalico/calico/v3.25.0/manifests/calico.yaml`
+
+`curl https://raw.githubusercontent.com/projectcalico/calico/v3.27.2/manifests/calico.yaml -O kubectl apply -f calico.yaml`
 
 
+**Step 8 **- Untainting master and worker node (in end - means untaint and no - means taint)
 
+`kubectl taint nodes anton node-role.kubernetes.io/master:NoSchedule-`
 
-Step 9 - Install Helm
-
-wget https://get.helm.sh/helm-v3.9.3-linux-amd64.tar.gz
-
-tar xvf helm-v3.9.3-linux-amd64.tar.gz
-
-sudo mv linux-amd64/helm /usr/local/bin
-
-rm helm-v3.9.3-linux-amd64.tar.gz
-
-rm -rf linux-amd64
-
-helm version
+`kubectl taint nodes dgx1 node-role.kubernetes.io/control-plane:NoSchedule-`
 
 
 
 
-Step 10 - Nvidia GPU Operator Installation
 
-helm repo add nvidia https://helm.ngc.nvidia.com/nvidia \
-    && helm repo update
+
+
+**Step 9 **- Install Helm
+
+`wget https://get.helm.sh/helm-v3.9.3-linux-amd64.tar.gz`
+
+`tar xvf helm-v3.9.3-linux-amd64.tar.gz`
+
+`sudo mv linux-amd64/helm /usr/local/bin`
+
+`rm helm-v3.9.3-linux-amd64.tar.gz`
+
+`rm -rf linux-amd64`
+
+`helm version`
+
+
+
+
+**Step 10** - Nvidia GPU Operator Installation
+
+`helm repo add nvidia https://helm.ngc.nvidia.com/nvidia \`
+    `&& helm repo update`
     
-apt update
+`apt update`
 
-helm repo update
+`helm repo update`
 
-helm  install --wait --generate-name \
-     -n gpu-operator --create-namespace \
-      nvidia/gpu-operator \
-      --set driver.enabled=false \
-      --set toolkit.enabled=false    
+`helm  install --wait --generate-name \`
+     `-n gpu-operator --create-namespace \`
+      `nvidia/gpu-operator \`
+      `--set driver.enabled=false \`
+      `--set toolkit.enabled=false    `
 
 
 
@@ -154,6 +154,7 @@ https://enterprise-support.nvidia.com/s/article/GPU-Operator-Installation-Failed
 
 
 Config to check job using nvidia-smi command
+![image](https://github.com/user-attachments/assets/a84299f6-6cc2-4325-b656-0fd5153a64c8)
 
 
 
